@@ -1,0 +1,69 @@
+─────────────────────────────────────────────────────────────
+LINKEDIN POST — Day 2 of #100DaysOfDevOps
+─────────────────────────────────────────────────────────────
+
+Day 2 of #100DaysOfDevOps — I built a bot that does the first 10 minutes of incident triage automatically.
+
+It's 3am. PagerDuty fires. You're half asleep.
+
+Normally you spend the first 10 minutes asking:
+→ What service is down?
+→ What do the metrics look like?
+→ Where do I even start?
+
+I automated that.
+
+Here's what my AI incident response bot does:
+
+1. PagerDuty fires a webhook
+2. Bot queries Prometheus for context (error rate, latency, CPU, pod restarts)
+3. Sends alert + metrics to Claude API
+4. Claude generates: root-cause hypothesis + confidence level + runbook
+5. Full analysis posted to Slack #incidents — before you've even opened your laptop
+
+The Slack message looks like this:
+
+🟡 AI Hypothesis (confidence: high)
+"The 5xx spike correlates with the deploy 47 minutes ago. p99 latency at 4.2s and 3 pod restarts suggest memory leak or connection pool exhaustion."
+
+⚡ Immediate Steps
+• Roll back via ArgoCD
+• Check OOMKilled events
+• Review connection pool config
+
+The bot doesn't replace the on-call engineer.
+It means you start with context instead of starting from zero.
+
+Stack: Python + FastAPI + Claude API + Prometheus + Slack Block Kit
+
+Full code on GitHub (link in comments).
+
+Day 1 was a GitOps pipeline. Day 2 is AI-powered incident response.
+
+What would you automate in your on-call workflow?
+
+#100DaysOfDevOps #DevOps #SRE #AI #Python #Slack #PagerDuty #LearningInPublic #CloudEngineering
+
+─────────────────────────────────────────────────────────────
+COMMENT (post immediately after, as first comment):
+─────────────────────────────────────────────────────────────
+
+🔗 GitHub: https://github.com/YOUR_GITHUB_USERNAME/ai-incident-bot
+
+What's inside:
+• FastAPI webhook server (validates PagerDuty signatures)
+• Prometheus client fetching 6 SRE signals automatically
+• Claude API prompt engineered to return structured runbooks
+• Slack Block Kit for a clean incident card
+• Docker Compose + ngrok for zero-friction local testing
+• simulate_alert.py — test the whole pipeline without PagerDuty
+
+Star it if it's useful ⭐
+
+─────────────────────────────────────────────────────────────
+POSTING TIPS:
+─────────────────────────────────────────────────────────────
+• Best screenshot: the Slack incident card showing the AI analysis
+• Post Tue/Wed/Thu 8–9am
+• Reply to every comment in the first hour
+• Tag the Anthropic account if you want extra reach

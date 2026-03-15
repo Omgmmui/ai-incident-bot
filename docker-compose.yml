@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+
+  # The AI incident bot
+  bot:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file: .env
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  # Prometheus for local testing — pre-loaded with demo config
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=1d"
+    restart: unless-stopped
+
+  # ngrok — exposes your local bot to the internet so PagerDuty can reach it
+  # Requires NGROK_AUTHTOKEN in .env
+  # Comment this out if you don't want to use ngrok
+  ngrok:
+    image: ngrok/ngrok:latest
+    command: http bot:8000
+    ports:
+      - "4040:4040"   # ngrok web UI — shows you the public URL
+    environment:
+      - NGROK_AUTHTOKEN=${NGROK_AUTHTOKEN:-}
+    depends_on:
+      - bot
